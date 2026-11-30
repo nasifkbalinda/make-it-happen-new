@@ -24,11 +24,6 @@ const organizationJsonLd = {
     "Full-service technology and digital marketing agency in Kampala, Uganda specializing in custom software, web design, AI automation, and digital marketing.",
   email: "hello@makeithappen.ug",
   telephone: "+256790879117",
-  founder: {
-    "@type": "Person",
-    name: "Nasif K. Balinda",
-    url: "https://www.linkedin.com/in/nasifkbalinda/",
-  },
   address: {
     "@type": "PostalAddress",
     streetAddress: "Xtreme Mall, Kiwatule, Naalya Road, Level 2",

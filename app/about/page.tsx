@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { createClient } from "next-sanity";
+import { FaLinkedinIn } from "react-icons/fa6";
 import Cta from "@/components/Cta";
 import PageHero from "@/components/PageHero";
 import { Reveal, RollingNumber, ScrollRevealText } from "@/components/motion";
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
     canonical: "/about",
   },
   title: "About | Make It Happen",
-  description: "A Kampala team led by founder Nasif K. Balinda designing and engineering software, websites, AI automation and marketing for East African businesses.",
+  description: "A Kampala team designing and engineering software, websites, AI automation and marketing for East African businesses.",
 };
 
 const client = createClient({
@@ -21,6 +22,14 @@ const client = createClient({
   apiVersion: "2024-01-01",
   useCdn: true,
 });
+
+type TeamMember = {
+  _key: string;
+  name: string | null;
+  role: string | null;
+  linkedin: string | null;
+  photoUrl: string | null;
+};
 
 type AboutData = {
   about: {
@@ -31,6 +40,9 @@ type AboutData = {
     imageUrl: string | null;
     valuesKicker: string | null;
     valuesHeading: string | null;
+    teamKicker: string | null;
+    teamHeading: string | null;
+    teamMembers: TeamMember[] | null;
     statsKicker: string | null;
     valuesList: { valueTitle: string | null; valueDescription: string | null }[] | null;
   } | null;
@@ -51,7 +63,8 @@ export default async function AboutPage() {
     "about": *[_id == "about"][0]{
       kicker, heading, subheading, mainDescription,
       "imageUrl": featuredImage.asset->url,
-      valuesKicker, valuesHeading, statsKicker,
+      valuesKicker, valuesHeading, teamKicker, teamHeading, statsKicker,
+      teamMembers[]{ _key, name, role, linkedin, "photoUrl": photo.asset->url },
       valuesList[]{ valueTitle, valueDescription }
     },
     "home": *[_id == "homepage"][0]{
@@ -64,6 +77,7 @@ export default async function AboutPage() {
   const paragraphs = (about?.mainDescription ?? "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
   const [lead, ...body] = paragraphs;
   const values = (about?.valuesList ?? []).filter((value) => value?.valueTitle);
+  const team = (about?.teamMembers ?? []).filter((member) => member?.name?.trim());
   const stats = [
     { label: home?.stat1Label, value: home?.stat1Value },
     { label: home?.stat2Label, value: home?.stat2Value },
@@ -101,31 +115,60 @@ export default async function AboutPage() {
               <p className="mt-8 max-w-2xl text-lg leading-relaxed text-muted">{paragraph}</p>
             </Reveal>
           ))}
-
-          <Reveal delay={120}>
-            <div className="mt-12 rounded-2xl border border-ink/10 bg-white p-6 sm:p-8">
-              <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">Leadership &amp; Headquarters</p>
-              <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-xl font-semibold tracking-[-0.02em] text-ink">Nasif K. Balinda</p>
-                  <p className="mt-0.5 text-sm text-muted">Founder &amp; Managing Director, Rahmah Tech Systems Ltd</p>
-                  <p className="mt-2 text-sm text-muted">
-                    Xtreme Mall, Kiwatule, Naalya Road, Kampala, Level 2 &middot; Reg. No. 80044046637390
-                  </p>
-                </div>
-                <a
-                  href="https://www.linkedin.com/in/nasifkbalinda/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center justify-center rounded-[10px] border border-ink/15 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink"
-                >
-                  LinkedIn Profile
-                </a>
-              </div>
-            </div>
-          </Reveal>
         </div>
       </section>
+
+      {/* Team — hidden automatically while teamMembers is empty in Sanity */}
+      {team.length > 0 ? (
+        <section className="shell border-t border-ink/10 py-20 sm:py-28">
+          <Reveal>
+            <Tag>{about?.teamKicker?.trim() || "Our team"}</Tag>
+            <h2 className="mt-6 max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.04em] sm:text-5xl">
+              {about?.teamHeading?.trim() || "The people behind the work."}
+            </h2>
+          </Reveal>
+          <ul className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {team.map((member, index) => (
+              <li key={member._key || `${member.name}-${index}`}>
+                <Reveal delay={index * 100} className="group flex h-full flex-col">
+                  <div className="aspect-[4/5] w-full overflow-hidden rounded-2xl bg-paper-raised">
+                    {member.photoUrl ? (
+                      <img
+                        src={`${member.photoUrl}?w=800&auto=format`}
+                        alt={member.name ?? "Team member"}
+                        className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center bg-ink text-3xl font-semibold text-white/30">
+                        {member.name?.charAt(0)}
+                      </div>
+                    )}
+                  </div>
+                  <div className="mt-5 flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-xl font-semibold tracking-[-0.02em] text-ink">{member.name}</h3>
+                      {member.role ? <p className="mt-1 text-sm text-muted">{member.role}</p> : null}
+                    </div>
+                    {member.linkedin ? (
+                      <a
+                        href={member.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${member.name} on LinkedIn`}
+                        title={`${member.name} on LinkedIn`}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-ink/15 bg-white text-ink/70 transition-colors hover:border-[#0A66C2] hover:text-[#0A66C2]"
+                      >
+                        <FaLinkedinIn className="h-4 w-4" aria-hidden />
+                      </a>
+                    ) : null}
+                  </div>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
 
       {/* Values — dark */}

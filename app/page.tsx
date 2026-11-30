@@ -128,56 +128,22 @@ const homeQuery = `{
     faqs[]{ question, answer }
   },
   "about": *[_id == "about"][0]{ mainDescription },
-  // Featured projects and the logo strip follow the playlist on Projects Page Settings, like the Work page.
+  // Featured projects follow the playlist on Projects Page Settings, like the Work page.
   "playlist": *[_id == "projectsPage"][0].projectList[]->{ ${projectCardProjection} },
   "projects": *[_type == "project"] | order(_createdAt desc){ ${projectCardProjection} },
-  "clientOrder": *[_id == "projectsPage"][0].projectList[]._ref,
   "projectCount": count(*[_type == "project"]),
-  "clients": *[_type == "project" && defined(projectUrl) && (defined(clientLogo.asset) || defined(mainImage.asset))] | order(_createdAt asc){
-    _id, title,
-    "logo": coalesce(clientLogo, mainImage).asset->{
-      url, "width": metadata.dimensions.width, "height": metadata.dimensions.height,
-      "hasAlpha": metadata.hasAlpha, "color": metadata.palette.dominant.background
-    }
-  },
   "services": *[_type == "service"] | order(_createdAt asc){
     _id, title, description, features, "imageUrl": mainImage.asset->url
   },
   "posts": *[_type == "post"] | order(publishedAt desc)[0...3]{ ${postCardProjection} }
 }`;
 
-type ClientLogo = {
-  _id: string;
-  title: string | null;
-  logo: { url: string; width: number; height: number; hasAlpha: boolean | null; color: string | null } | null;
-};
-
-/** Relative luminance of a #rrggbb colour, 0 (black) to 1 (white). */
-function luminance(hex: string | null | undefined) {
-  const match = /^#?([0-9a-f]{6})$/i.exec(hex ?? "");
-  if (!match) return 1;
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(match[1].slice(i, i + 2), 16) / 255);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/**
- * The tile behind a client logo. Solid images (a logo on its own colour) sit on
- * that colour so the edges disappear; transparent logos get a white or dark tile,
- * whichever contrasts with the logo itself.
- */
-function logoTile(logo: NonNullable<ClientLogo["logo"]>) {
-  if (!logo.hasAlpha) return { background: logo.color ?? "#ffffff", padded: false };
-  return { background: luminance(logo.color) > 0.6 ? "#151515" : "#ffffff", padded: true };
-}
-
 type HomeQueryResult = {
   home: HomeData | null;
   about: { mainDescription: string | null } | null;
   playlist: (ProjectCardData | null)[] | null;
   projects: ProjectCardData[] | null;
-  clientOrder: string[] | null;
   projectCount: number | null;
-  clients: ClientLogo[] | null;
   services: ShowcaseService[] | null;
   posts: PostCardData[] | null;
 };
@@ -188,13 +154,6 @@ export default async function Home() {
   const projects = arrangeProjects(data?.playlist, data?.projects).slice(0, 6);
   const services = data?.services ?? [];
   const posts = data?.posts ?? [];
-  const position = (id: string) => {
-    const index = (data?.clientOrder ?? []).indexOf(id);
-    return index === -1 ? Number.MAX_SAFE_INTEGER : index;
-  };
-  const clients = (data?.clients ?? [])
-    .filter((client) => client.logo?.url)
-    .sort((a, b) => position(a._id) - position(b._id));
   const faqs = (home?.faqs ?? []).filter((faq) => faq?.question && faq?.answer);
   const introImages = (home?.introImages ?? []).filter((image) => image?.url);
 
@@ -212,8 +171,6 @@ export default async function Home() {
     data?.about?.mainDescription?.split(/\n\s*\n/)[0]?.trim() ||
     "We build the software, websites and growth systems that ambitious East African businesses run on.";
 
-
-  const shippedValue = home?.stat1Value?.trim();
   const faqJsonLd =
     faqs.length > 0
       ? {
@@ -284,49 +241,8 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 2. Client strip — client logos from the Projects in Sanity scroll past */}
-      {clients.length > 0 ? (
-        <section className="shell flex flex-col gap-6 py-10 sm:flex-row sm:items-center sm:gap-10">
-          <p className="flex max-w-[16rem] shrink-0 items-start gap-3 font-mono text-[11px] uppercase leading-relaxed tracking-[0.08em] text-muted">
-            <span
-              aria-hidden
-              className="mt-0.5 h-2.5 w-2.5 shrink-0 rounded-[2px] bg-accent-primary"
-            />
-            {home?.clientsLabel?.trim() ||
-              (shippedValue
-                ? `${shippedValue} products shipped for businesses across East Africa.`
-                : "Trusted by businesses across East Africa.")}
-          </p>
-          <div className="relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
-            <ul className="flex w-max animate-marquee items-center gap-4 pr-4 hover:[animation-play-state:paused]">
-              {[...clients, ...clients].map((client, index) => {
-                const tile = logoTile(client.logo!);
-                return (
-                  <li
-                    key={`${client._id}-${index}`}
-                    aria-hidden={index >= clients.length}
-                    title={client.title ?? undefined}
-                    className="flex h-20 w-44 shrink-0 items-center justify-center overflow-hidden rounded-xl sm:h-24 sm:w-52"
-                    style={{ backgroundColor: tile.background }}
-                  >
-                    <img
-                      src={`${client.logo!.url}?w=480&auto=format`}
-                      alt={index < clients.length ? `${client.title ?? "Client"} logo` : ""}
-                      width={client.logo!.width || 480}
-                      height={client.logo!.height || 240}
-                      className={`h-full w-full object-contain ${tile.padded ? "p-4" : ""}`}
-                      loading="lazy"
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </section>
-      ) : null}
-
       {/* 3. Who we are — the statement fills in as it scrolls */}
-      <section className="border-t border-ink/10 pt-24 sm:pt-32">
+      <section className="pt-20 sm:pt-28">
         <div className="shell grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-3">
             <Tag>{home?.introKicker?.trim() || "Who we are"}</Tag>

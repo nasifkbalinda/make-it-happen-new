@@ -78,13 +78,36 @@ export default function ContactForm({ email, whatsappNumber, serviceOptions, bud
     if (!form) return;
     const brief = compose(form);
     if (!brief) return;
+    // Plain UTF-8 text starting with "Hi Make It Happen..." (never a "To:" scheme prefix,
+    // which iOS Safari UIPasteboard treats as a URL and percent-encodes with %20/%0A).
+    const plainText = `${brief.text}\n\n(Send to ${email})`;
     try {
-      await navigator.clipboard.writeText(`To: ${email}\n\n${brief.text}`);
+      if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+        const blob = new Blob([plainText], { type: "text/plain" });
+        await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
+      } else {
+        await navigator.clipboard.writeText(plainText);
+      }
       setCopied(true);
       trackLead();
       setTimeout(() => setCopied(false), 3000);
     } catch {
-      setError(`Could not copy automatically. Email us directly at ${email}.`);
+      try {
+        const temp = document.createElement("textarea");
+        temp.value = plainText;
+        temp.setAttribute("readonly", "");
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        setCopied(true);
+        trackLead();
+        setTimeout(() => setCopied(false), 3000);
+      } catch {
+        setError(`Could not copy automatically. Email us directly at ${email}.`);
+      }
     }
   }
 

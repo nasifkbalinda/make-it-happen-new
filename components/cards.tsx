@@ -41,14 +41,13 @@ export function arrangeProjects<T extends { _id: string }>(playlist: (T | null)[
   });
 }
 
-/** Site logos and favicons are small; screenshots and photos are not. Logos get a brand-colour panel. */
-function isLogo(width: number | null) {
-  return !width || width < 900;
+/** Small raster logos (< 500px wide) get a clean dark frame instead of upscaling blur. */
+function isSmallLogo(width: number | null) {
+  return Boolean(width && width < 500);
 }
 
 export function ProjectCard({
   project,
-  shape = "tall",
   showDescription = false,
 }: {
   project: ProjectCardData;
@@ -59,44 +58,35 @@ export function ProjectCard({
   const playsInline = !project.projectUrl && Boolean(project.videoUrl);
   const href = project.projectUrl || "/projects";
   const external = Boolean(project.projectUrl);
-  const logo = isLogo(project.imageWidth);
-  const isWideBanner =
-    !logo &&
-    Boolean(project.imageWidth && project.imageHeight) &&
-    project.imageWidth! / project.imageHeight! >= 1.65;
-  const poster = project.imageUrl && !logo ? `${project.imageUrl}?w=1400&auto=format` : null;
+  const smallLogo = isSmallLogo(project.imageWidth);
+  const hasVideo = Boolean(project.videoUrl);
+  const poster = project.imageUrl && !smallLogo ? `${project.imageUrl}?w=1400&auto=format` : null;
+  const frameClass = hasVideo
+    ? "aspect-video"
+    : smallLogo
+      ? "aspect-square bg-[#0b0e17]"
+      : !project.imageUrl
+        ? "aspect-[4/3]"
+        : "";
   const media = (
-    <div
-      className={`relative w-full overflow-hidden rounded-2xl bg-paper-raised ${
-        shape === "tall" ? "aspect-[4/3] md:aspect-[16/11]" : "aspect-[16/10]"
-      }`}
-      // A logo or wide banner sits on its own dominant colour (measured by Sanity), preventing text clipping.
-      style={(logo || isWideBanner) && project.brandColor ? { backgroundColor: project.brandColor } : undefined}
-    >
+    <div className={`relative w-full overflow-hidden rounded-2xl bg-paper-raised ${frameClass}`}>
       {playsInline && project.videoUrl ? (
         <ProjectVideoPlayer src={project.videoUrl} poster={poster} title={project.title} />
       ) : project.videoUrl ? (
         <BackgroundVideo
           src={project.videoUrl}
           poster={poster}
-          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
         />
       ) : project.imageUrl ? (
-        logo ? (
+        smallLogo ? (
           <div className="flex h-full w-full items-center justify-center p-10">
             <img
               src={project.imageUrl}
               alt={`${project.title} logo`}
-              className="max-h-[55%] max-w-[70%] object-contain transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-              loading="lazy"
-            />
-          </div>
-        ) : isWideBanner ? (
-          <div className="flex h-full w-full items-center justify-center p-4 sm:p-6">
-            <img
-              src={`${project.imageUrl}?w=1400&auto=format`}
-              alt={project.title}
-              className="max-h-full max-w-full rounded-lg object-contain transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+              width={project.imageWidth ?? 225}
+              height={project.imageHeight ?? 225}
+              className="max-h-[70%] max-w-[75%] object-contain transition-transform duration-700 ease-out group-hover:scale-[1.04]"
               loading="lazy"
             />
           </div>
@@ -104,7 +94,9 @@ export function ProjectCard({
           <img
             src={`${project.imageUrl}?w=1400&auto=format`}
             alt={project.title}
-            className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            width={project.imageWidth ?? undefined}
+            height={project.imageHeight ?? undefined}
+            className="block h-auto w-full transition-transform duration-700 ease-out group-hover:scale-[1.02]"
             loading="lazy"
           />
         )
