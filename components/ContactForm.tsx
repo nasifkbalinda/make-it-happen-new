@@ -21,6 +21,7 @@ export default function ContactForm({ email, whatsappNumber, serviceOptions, bud
   const [services, setServices] = useState<string[]>([]);
   const [budget, setBudget] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   function toggleService(option: string) {
     setServices((current) => (current.includes(option) ? current.filter((item) => item !== option) : [...current, option]));
@@ -29,9 +30,14 @@ export default function ContactForm({ email, whatsappNumber, serviceOptions, bud
   function compose(form: HTMLFormElement) {
     const data = new FormData(form);
     const name = String(data.get("name") ?? "").trim();
+    const visitorEmail = String(data.get("email") ?? "").trim();
     const message = String(data.get("message") ?? "").trim();
     if (!name || !message) {
       setError("Please add your name and a few words about the project.");
+      return null;
+    }
+    if (visitorEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(visitorEmail)) {
+      setError("Please enter a valid email address (or leave it blank).");
       return null;
     }
     setError(null);
@@ -43,7 +49,7 @@ export default function ContactForm({ email, whatsappNumber, serviceOptions, bud
       "",
       message,
       "",
-      data.get("email") ? `Email: ${String(data.get("email")).trim()}` : null,
+      visitorEmail ? `Email: ${visitorEmail}` : null,
       data.get("phone") ? `Phone: ${String(data.get("phone")).trim()}` : null,
     ].filter((line) => line !== null);
     return { name, text: lines.join("\n") };
@@ -66,6 +72,20 @@ export default function ContactForm({ email, whatsappNumber, serviceOptions, bud
     const subject = `Project enquiry from ${brief.name}`;
     trackLead();
     window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(brief.text)}`;
+  }
+
+  async function copyBrief(form: HTMLFormElement | null) {
+    if (!form) return;
+    const brief = compose(form);
+    if (!brief) return;
+    try {
+      await navigator.clipboard.writeText(`To: ${email}\n\n${brief.text}`);
+      setCopied(true);
+      trackLead();
+      setTimeout(() => setCopied(false), 3000);
+    } catch {
+      setError(`Could not copy automatically. Email us directly at ${email}.`);
+    }
   }
 
   const field =
@@ -159,7 +179,7 @@ export default function ContactForm({ email, whatsappNumber, serviceOptions, bud
         </p>
       ) : null}
 
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <button
           type="submit"
           className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-accent-primary px-6 py-3.5 text-[15px] font-semibold text-ink transition-colors hover:bg-accent-hover"
@@ -172,6 +192,13 @@ export default function ContactForm({ email, whatsappNumber, serviceOptions, bud
           className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-ink/15 px-6 py-3.5 text-[15px] font-semibold text-ink transition-colors hover:border-ink"
         >
           Send by email
+        </button>
+        <button
+          type="button"
+          onClick={(event) => copyBrief(event.currentTarget.form)}
+          className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-ink/15 px-5 py-3.5 text-[15px] font-medium text-muted transition-colors hover:border-ink hover:text-ink"
+        >
+          {copied ? "Brief copied!" : "Copy brief"}
         </button>
       </div>
       <p className="mt-4 text-sm leading-relaxed text-muted">{note}</p>

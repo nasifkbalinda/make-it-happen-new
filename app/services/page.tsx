@@ -4,10 +4,14 @@ import Cta from "@/components/Cta";
 import PageHero from "@/components/PageHero";
 import { Reveal } from "@/components/motion";
 import { ArrowLink, Tag } from "@/components/ui";
+import { slugify } from "@/lib/slug";
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/services",
+  },
   title: "Services | Make It Happen",
   description:
     "Web design and development, custom software, AI and automation, and digital marketing — one accountable team in Kampala.",
@@ -68,9 +72,10 @@ export default async function ServicesPage() {
       <section className="shell py-16 sm:py-24">
         {services.map((service, index) => {
           const features = (service.features ?? []).filter((feature) => feature?.trim());
+          const anchorId = service.title ? slugify(service.title) : undefined;
           return (
             <Reveal key={service._id}>
-              <article className="grid gap-8 border-t border-ink/10 py-12 sm:py-16 lg:grid-cols-12 lg:items-center lg:gap-16">
+              <article id={anchorId} className="scroll-mt-28 grid gap-8 border-t border-ink/10 py-12 sm:py-16 lg:grid-cols-12 lg:items-center lg:gap-16">
                 <div className={`lg:col-span-5 ${index % 2 === 1 ? "lg:order-2 lg:col-start-8" : ""}`}>
                   <p className="font-mono text-sm text-accent-secondary">[{String(index + 1).padStart(2, "0")}]</p>
                   <h2 className="mt-3 text-4xl font-semibold leading-[1.02] tracking-[-0.04em] sm:text-5xl">

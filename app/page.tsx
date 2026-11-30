@@ -133,7 +133,7 @@ const homeQuery = `{
   "projects": *[_type == "project"] | order(_createdAt desc){ ${projectCardProjection} },
   "clientOrder": *[_id == "projectsPage"][0].projectList[]._ref,
   "projectCount": count(*[_type == "project"]),
-  "clients": *[_type == "project" && (defined(clientLogo.asset) || defined(mainImage.asset))] | order(_createdAt asc){
+  "clients": *[_type == "project" && defined(projectUrl) && (defined(clientLogo.asset) || defined(mainImage.asset))] | order(_createdAt asc){
     _id, title,
     "logo": coalesce(clientLogo, mainImage).asset->{
       url, "width": metadata.dimensions.width, "height": metadata.dimensions.height,
@@ -214,9 +214,30 @@ export default async function Home() {
 
 
   const shippedValue = home?.stat1Value?.trim();
+  const faqJsonLd =
+    faqs.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqs.map((faq) => ({
+            "@type": "Question",
+            name: faq.question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: faq.answer,
+            },
+          })),
+        }
+      : null;
 
   return (
     <div className="bg-paper text-ink">
+      {faqJsonLd ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+      ) : null}
       {/* 1. Hero — dark card: the pitch on the left, the looping hero animation on the right */}
       <section className="p-2 sm:p-3">
         <div className="relative isolate overflow-hidden rounded-[20px] bg-ink text-white">
@@ -291,6 +312,8 @@ export default async function Home() {
                     <img
                       src={`${client.logo!.url}?w=480&auto=format`}
                       alt={index < clients.length ? `${client.title ?? "Client"} logo` : ""}
+                      width={client.logo!.width || 480}
+                      height={client.logo!.height || 240}
                       className={`h-full w-full object-contain ${tile.padded ? "p-4" : ""}`}
                       loading="lazy"
                     />

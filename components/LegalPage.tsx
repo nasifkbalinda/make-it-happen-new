@@ -36,6 +36,9 @@ export async function buildLegalMetadata(
   const doc = await getLegalPage(id);
   const title = doc?.title ?? fallbackTitle;
   return {
+    alternates: {
+      canonical: `/${id}`,
+    },
     title: `${title} | Make It Happen`,
     description:
       doc?.intro ?? `${title} for Make It Happen, an IT agency based in Kampala, Uganda.`,

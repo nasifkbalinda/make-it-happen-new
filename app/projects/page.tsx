@@ -8,6 +8,9 @@ import { arrangeProjects, projectCardProjection, type ProjectCardData } from "@/
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/projects",
+  },
   title: "Work | Make It Happen",
   description: "Websites, platforms and products we have designed, built and launched for businesses across East Africa.",
 };

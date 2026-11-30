@@ -8,6 +8,9 @@ import { Reveal } from "@/components/motion";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/blog",
+  },
   title: "Journal | Make It Happen",
   description: "Notes on product, engineering, marketing and building digital businesses in Uganda.",
 };

@@ -8,6 +8,9 @@ import { Tag } from "@/components/ui";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/contact",
+  },
   title: "Contact | Make It Happen",
   description: "Tell us what you are building. A senior member of the Make It Happen team replies within one working day.",
 };
@@ -57,10 +60,17 @@ export default async function ContactPage() {
   const budgetOptions = (contact?.budgetOptions ?? []).map((option) => option?.trim()).filter(Boolean) as string[];
   const faqs = (data?.faqs ?? []).filter((faq) => faq?.question && faq?.answer);
 
+  const phoneDigits = phone.replace(/[^\d+]/g, "");
+  const displayAddress =
+    address.toLowerCase() === "kampala, uganda"
+      ? "Xtreme Mall, Kiwatule, Naalya Road, Kampala, Level 2"
+      : address;
+
   const rows = [
     { label: "Email", value: email, href: `mailto:${email}` },
-    { label: "Phone & WhatsApp", value: phone, href: `https://wa.me/${whatsapp.replace(/\D/g, "")}` },
-    { label: "Office", value: address, href: null },
+    { label: "Phone", value: phone, href: `tel:${phoneDigits}` },
+    { label: "WhatsApp", value: "Chat on WhatsApp", href: `https://wa.me/${whatsapp.replace(/\D/g, "")}` },
+    { label: "Office", value: displayAddress, href: null },
     contact?.officeHours?.trim() ? { label: "Hours", value: contact.officeHours.trim(), href: null } : null,
   ].filter(Boolean) as { label: string; value: string; href: string | null }[];
 

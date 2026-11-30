@@ -15,6 +15,7 @@ export type ProjectCardData = {
   projectUrl: string | null;
   imageUrl: string | null;
   imageWidth: number | null;
+  imageHeight?: number | null;
   brandColor: string | null;
   videoUrl?: string | null;
 };
@@ -23,6 +24,7 @@ export type ProjectCardData = {
 export const projectCardProjection = `_id, title, category, description, projectUrl,
   "imageUrl": mainImage.asset->url,
   "imageWidth": mainImage.asset->metadata.dimensions.width,
+  "imageHeight": mainImage.asset->metadata.dimensions.height,
   "brandColor": mainImage.asset->metadata.palette.dominant.background,
   "videoUrl": video.asset->url`;
 
@@ -58,14 +60,18 @@ export function ProjectCard({
   const href = project.projectUrl || "/projects";
   const external = Boolean(project.projectUrl);
   const logo = isLogo(project.imageWidth);
+  const isWideBanner =
+    !logo &&
+    Boolean(project.imageWidth && project.imageHeight) &&
+    project.imageWidth! / project.imageHeight! >= 1.65;
   const poster = project.imageUrl && !logo ? `${project.imageUrl}?w=1400&auto=format` : null;
   const media = (
     <div
       className={`relative w-full overflow-hidden rounded-2xl bg-paper-raised ${
-        shape === "tall" ? "aspect-[4/3] md:aspect-[5/4]" : "aspect-[4/3]"
+        shape === "tall" ? "aspect-[4/3] md:aspect-[16/11]" : "aspect-[16/10]"
       }`}
-      // A logo sits on its own dominant colour (measured by Sanity), so each project reads as a brand tile.
-      style={logo && project.brandColor ? { backgroundColor: project.brandColor } : undefined}
+      // A logo or wide banner sits on its own dominant colour (measured by Sanity), preventing text clipping.
+      style={(logo || isWideBanner) && project.brandColor ? { backgroundColor: project.brandColor } : undefined}
     >
       {playsInline && project.videoUrl ? (
         <ProjectVideoPlayer src={project.videoUrl} poster={poster} title={project.title} />
@@ -85,11 +91,20 @@ export function ProjectCard({
               loading="lazy"
             />
           </div>
+        ) : isWideBanner ? (
+          <div className="flex h-full w-full items-center justify-center p-4 sm:p-6">
+            <img
+              src={`${project.imageUrl}?w=1400&auto=format`}
+              alt={project.title}
+              className="max-h-full max-w-full rounded-lg object-contain transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+              loading="lazy"
+            />
+          </div>
         ) : (
           <img
             src={`${project.imageUrl}?w=1400&auto=format`}
             alt={project.title}
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
             loading="lazy"
           />
         )

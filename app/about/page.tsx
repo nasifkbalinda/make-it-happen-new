@@ -8,8 +8,11 @@ import { Tag } from "@/components/ui";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/about",
+  },
   title: "About | Make It Happen",
-  description: "A Kampala team designing and engineering software, websites, AI automation and marketing for East African businesses.",
+  description: "A Kampala team led by founder Nasif K. Balinda designing and engineering software, websites, AI automation and marketing for East African businesses.",
 };
 
 const client = createClient({
@@ -98,6 +101,29 @@ export default async function AboutPage() {
               <p className="mt-8 max-w-2xl text-lg leading-relaxed text-muted">{paragraph}</p>
             </Reveal>
           ))}
+
+          <Reveal delay={120}>
+            <div className="mt-12 rounded-2xl border border-ink/10 bg-white p-6 sm:p-8">
+              <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">Leadership &amp; Headquarters</p>
+              <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-xl font-semibold tracking-[-0.02em] text-ink">Nasif K. Balinda</p>
+                  <p className="mt-0.5 text-sm text-muted">Founder &amp; Managing Director, Rahmah Tech Systems Ltd</p>
+                  <p className="mt-2 text-sm text-muted">
+                    Xtreme Mall, Kiwatule, Naalya Road, Kampala, Level 2 &middot; Reg. No. 80044046637390
+                  </p>
+                </div>
+                <a
+                  href="https://www.linkedin.com/in/nasifkbalinda/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center justify-center rounded-[10px] border border-ink/15 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink"
+                >
+                  LinkedIn Profile
+                </a>
+              </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 

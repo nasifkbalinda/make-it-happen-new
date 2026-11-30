@@ -56,10 +56,10 @@ const quickLinks = [
 ] as const;
 
 const serviceLinks = [
-  { label: "Web Design", href: "/services" },
-  { label: "Software Development", href: "/services" },
-  { label: "AI & Automation", href: "/services" },
-  { label: "Digital Marketing", href: "/services" },
+  { label: "Web Design", href: "/services#custom-web-development" },
+  { label: "Software Development", href: "/services#software-development" },
+  { label: "AI & Automation", href: "/services#ai-automation" },
+  { label: "Digital Marketing", href: "/services#digital-marketing" },
 ] as const;
 
 export default async function Footer() {
