@@ -6,13 +6,14 @@ import { trackLead } from "@/lib/analytics";
 
 export default function FloatingWhatsApp({ whatsappNumber }: { whatsappNumber: string }) {
   const pathname = usePathname();
-  if (pathname?.startsWith("/admin")) return null;
+  // The contact page has its own WhatsApp button, so the floating one would only cover the form.
+  if (pathname?.startsWith("/admin") || pathname?.startsWith("/contact")) return null;
 
   const digits = whatsappNumber.replace(/\D/g, "");
   if (!digits) return null;
 
   const href = `https://wa.me/${digits}?text=${encodeURIComponent(
-    "Hi Make It Happen, I would like to discuss a project.",
+    "Hi Make It Happen, I would like to talk about my business.",
   )}`;
 
   return (

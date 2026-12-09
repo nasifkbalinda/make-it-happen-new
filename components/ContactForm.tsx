@@ -21,7 +21,6 @@ export default function ContactForm({ email, whatsappNumber, serviceOptions, bud
   const [services, setServices] = useState<string[]>([]);
   const [budget, setBudget] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
 
   function toggleService(option: string) {
     setServices((current) => (current.includes(option) ? current.filter((item) => item !== option) : [...current, option]));
@@ -33,7 +32,7 @@ export default function ContactForm({ email, whatsappNumber, serviceOptions, bud
     const visitorEmail = String(data.get("email") ?? "").trim();
     const message = String(data.get("message") ?? "").trim();
     if (!name || !message) {
-      setError("Please add your name and a few words about the project.");
+      setError("Please add your name and a few words about the challenge.");
       return null;
     }
     if (visitorEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(visitorEmail)) {
@@ -44,7 +43,7 @@ export default function ContactForm({ email, whatsappNumber, serviceOptions, bud
     const lines = [
       `Hi Make It Happen, I'm ${name}${data.get("company") ? ` from ${String(data.get("company")).trim()}` : ""}.`,
       "",
-      services.length ? `I need: ${services.join(", ")}` : null,
+      services.length ? `Challenge: ${services.join(", ")}` : null,
       budget ? `Budget: ${budget}` : null,
       "",
       message,
@@ -69,46 +68,9 @@ export default function ContactForm({ email, whatsappNumber, serviceOptions, bud
     if (!form) return;
     const brief = compose(form);
     if (!brief) return;
-    const subject = `Project enquiry from ${brief.name}`;
+    const subject = `Business enquiry from ${brief.name}`;
     trackLead();
     window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(brief.text)}`;
-  }
-
-  async function copyBrief(form: HTMLFormElement | null) {
-    if (!form) return;
-    const brief = compose(form);
-    if (!brief) return;
-    // Plain UTF-8 text starting with "Hi Make It Happen..." (never a "To:" scheme prefix,
-    // which iOS Safari UIPasteboard treats as a URL and percent-encodes with %20/%0A).
-    const plainText = `${brief.text}\n\n(Send to ${email})`;
-    try {
-      if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
-        const blob = new Blob([plainText], { type: "text/plain" });
-        await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
-      } else {
-        await navigator.clipboard.writeText(plainText);
-      }
-      setCopied(true);
-      trackLead();
-      setTimeout(() => setCopied(false), 3000);
-    } catch {
-      try {
-        const temp = document.createElement("textarea");
-        temp.value = plainText;
-        temp.setAttribute("readonly", "");
-        temp.style.position = "fixed";
-        temp.style.opacity = "0";
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand("copy");
-        document.body.removeChild(temp);
-        setCopied(true);
-        trackLead();
-        setTimeout(() => setCopied(false), 3000);
-      } catch {
-        setError(`Could not copy automatically. Email us directly at ${email}.`);
-      }
-    }
   }
 
   const field =
@@ -139,7 +101,7 @@ export default function ContactForm({ email, whatsappNumber, serviceOptions, bud
 
       {serviceOptions.length ? (
         <fieldset className="mt-6">
-          <legend className="text-sm font-medium">What do you need?</legend>
+          <legend className="text-sm font-medium">What&apos;s holding you back?</legend>
           <div className="mt-2.5 flex flex-wrap gap-2">
             {serviceOptions.map((option) => {
               const on = services.includes(option);
@@ -186,13 +148,13 @@ export default function ContactForm({ email, whatsappNumber, serviceOptions, bud
       ) : null}
 
       <label className="mt-6 flex flex-col gap-1.5 text-sm font-medium">
-        About the project *
+        Tell us more *
         <textarea
           name="message"
           rows={5}
           required
           className={`${field} min-h-[8rem] resize-y`}
-          placeholder="What are you building, and what should it achieve?"
+          placeholder="What's costing you time or money right now? What would a smooth week look like?"
         />
       </label>
 
@@ -215,13 +177,6 @@ export default function ContactForm({ email, whatsappNumber, serviceOptions, bud
           className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-ink/15 px-6 py-3.5 text-[15px] font-semibold text-ink transition-colors hover:border-ink"
         >
           Send by email
-        </button>
-        <button
-          type="button"
-          onClick={(event) => copyBrief(event.currentTarget.form)}
-          className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-ink/15 px-5 py-3.5 text-[15px] font-medium text-muted transition-colors hover:border-ink hover:text-ink"
-        >
-          {copied ? "Brief copied!" : "Copy brief"}
         </button>
       </div>
       <p className="mt-4 text-sm leading-relaxed text-muted">{note}</p>

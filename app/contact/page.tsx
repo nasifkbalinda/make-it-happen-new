@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     canonical: "/contact",
   },
   title: "Contact | Make It Happen",
-  description: "Tell us what you are building. A senior member of the Make It Happen team replies within one working day.",
+  description: "Tell us where your business is losing time or money. Nasif reads every brief personally and replies within one working day.",
 };
 
 const client = createClient({
@@ -40,7 +40,19 @@ type ContactData = {
   faqs: { question: string; answer: string }[] | null;
 };
 
-const DEFAULT_SERVICES = ["Website", "Software", "AI & Automation", "Digital Marketing"];
+const DEFAULT_SERVICES = [
+  "Not enough customers",
+  "Too much manual work",
+  "My website doesn\u2019t sell",
+  "Customer support is overwhelming",
+  "Not sure yet, let\u2019s talk",
+];
+
+const NEXT_STEPS = [
+  { title: "We reply within one working day", body: "Nasif reads every brief personally." },
+  { title: "A free 30-minute call", body: "About your business, not our services." },
+  { title: "A plain plan", body: "What it costs, and what it saves or earns you." },
+];
 
 export default async function ContactPage() {
   const data = await client.fetch<ContactData>(`{
@@ -70,7 +82,7 @@ export default async function ContactPage() {
     { label: "Email", value: email, href: `mailto:${email}` },
     { label: "Phone", value: phone, href: `tel:${phoneDigits}` },
     { label: "WhatsApp", value: "Chat on WhatsApp", href: `https://wa.me/${whatsapp.replace(/\D/g, "")}` },
-    { label: "Office", value: displayAddress, href: null },
+    { label: "Office", value: displayAddress, href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(displayAddress)}` },
     contact?.officeHours?.trim() ? { label: "Hours", value: contact.officeHours.trim(), href: null } : null,
   ].filter(Boolean) as { label: string; value: string; href: string | null }[];
 
@@ -84,9 +96,9 @@ export default async function ContactPage() {
           />
           <div className="grid gap-12 px-5 pb-8 pt-32 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:px-10 lg:pb-10 lg:pt-40">
             <div className="animate-[rise_1.1s_cubic-bezier(0.16,1,0.3,1)_both] lg:col-span-5">
-              <Tag>{contact?.kicker?.trim() || "Contact"}</Tag>
-              <h1 className="mt-6 text-[2.6rem] font-semibold leading-[1] tracking-[-0.045em] sm:text-5xl lg:text-6xl">
-                {contact?.heading?.trim() || "Let’s build something great"}
+              {contact?.kicker?.trim() ? <Tag className="mb-6">{contact.kicker.trim()}</Tag> : null}
+              <h1 className="text-[2.6rem] font-semibold leading-[1] tracking-[-0.045em] sm:text-5xl lg:text-6xl">
+                {contact?.heading?.trim() || "Tell us what\u2019s slowing you down."}
               </h1>
               {contact?.subheading ? (
                 <p className="mt-6 max-w-md text-base leading-relaxed text-white/70 sm:text-lg">{contact.subheading}</p>
@@ -114,7 +126,24 @@ export default async function ContactPage() {
                 ))}
               </dl>
 
-              <SocialLinks links={data?.settings?.socialLinks} size="md" className="mt-8" />
+              <div className="mt-10">
+                <h2 className="font-mono text-[11px] uppercase tracking-[0.08em] text-white/50">What happens next</h2>
+                <ol className="mt-5 flex flex-col gap-5">
+                  {NEXT_STEPS.map((step, index) => (
+                    <li key={step.title} className="flex gap-4">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-primary text-sm font-semibold text-ink">
+                        {index + 1}
+                      </span>
+                      <div>
+                        <p className="text-lg font-medium leading-snug">{step.title}</p>
+                        <p className="mt-1 text-sm leading-relaxed text-white/60">{step.body}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              <SocialLinks links={data?.settings?.socialLinks} size="md" className="mt-10" />
             </div>
 
             <div className="animate-[rise_1.1s_cubic-bezier(0.16,1,0.3,1)_150ms_both] lg:col-span-7">
@@ -123,10 +152,10 @@ export default async function ContactPage() {
                 whatsappNumber={whatsapp}
                 serviceOptions={serviceOptions.length ? serviceOptions : DEFAULT_SERVICES}
                 budgetOptions={budgetOptions}
-                heading={contact?.formHeading?.trim() || "Tell us about your project"}
+                heading={contact?.formHeading?.trim() || "Tell us about your business"}
                 note={
                   contact?.formNote?.trim() ||
-                  "Your brief opens in WhatsApp or your email app, ready to send. A senior member of the team replies within one working day."
+                  "Your brief opens in WhatsApp or your email app, ready to send. Nasif reads every brief personally and replies within one working day."
                 }
               />
             </div>
