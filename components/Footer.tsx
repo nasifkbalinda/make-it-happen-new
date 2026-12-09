@@ -68,7 +68,7 @@ export default async function Footer() {
   // Extract data safely from the new query structure
   const companyText =
     data?.footer?.companyText ??
-    "We design and ship digital products that help ambitious teams move faster.";
+    "We solve real business problems. We listen first, then build.";
   const email = data?.footer?.email ?? "hello@makeithappen.ug";
   const phone = data?.footer?.phone ?? "+256790879117";
   const location = data?.footer?.location ?? "Kampala, Uganda";

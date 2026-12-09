@@ -21,7 +21,7 @@ const organizationJsonLd = {
   logo: "https://makeithappen.ug/icon.png",
   image: "https://makeithappen.ug/og-image.png",
   description:
-    "Full-service technology and digital marketing agency in Kampala, Uganda specializing in custom software, web design, AI automation, and digital marketing.",
+    "Make It Happen solves real business problems. We listen first, then build the software, websites, AI automation and marketing that save you money or make you more.",
   email: "hello@makeithappen.ug",
   telephone: "+256790879117",
   address: {
@@ -30,7 +30,7 @@ const organizationJsonLd = {
     addressLocality: "Kampala",
     addressCountry: "UG",
   },
-  areaServed: ["Uganda", "Kenya", "Rwanda", "East Africa"],
+  areaServed: ["Uganda", "Kenya", "Rwanda", "East Africa", "Africa"],
   sameAs: [
     "https://www.linkedin.com/company/make-it-happen-ug/",
     "https://www.facebook.com/profile.php?id=61593567038870",
@@ -46,11 +46,11 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://makeithappen.ug"),
   title: "Make It Happen | Software, Web Design & AI Automation Uganda",
   description:
-    "Full-service technology and digital marketing agency in Kampala, Uganda. Custom software, web design, AI automation, and growth marketing.",
+    "Make It Happen solves real business problems. We listen first, then build the software, websites, AI automation and marketing that save you money or make you more.",
   openGraph: {
     title: "Make It Happen | Software, Web Design & AI Automation Uganda",
     description:
-      "Custom software, premium web design, AI automation and digital marketing, built in Kampala.",
+      "We listen first, then build the software, websites, AI automation and marketing that save you money or make you more.",
     url: "https://makeithappen.ug",
     siteName: "Make It Happen",
     images: [
@@ -68,7 +68,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Make It Happen | Software, Web Design & AI Automation Uganda",
     description:
-      "Custom software, premium web design, AI automation and digital marketing, built in Kampala.",
+      "We listen first, then build the software, websites, AI automation and marketing that save you money or make you more.",
     images: ["/og-image.png"],
   },
 };

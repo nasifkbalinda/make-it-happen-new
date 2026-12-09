@@ -42,7 +42,7 @@ export default function Header({ logoUrl, siteTitle, socialLinks, projectCount, 
   }
 
   const displayTitle = siteTitle || "Make It Happen";
-  const buttonText = ctaText?.trim() || "Start a project";
+  const buttonText = ctaText?.trim() || "Tell us your problem";
   const buttonLink = ctaLink?.trim() || "/contact";
   const isActive = (href: string) => pathname === href || pathname?.startsWith(`${href}/`);
 

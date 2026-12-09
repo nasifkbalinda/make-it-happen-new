@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   },
   title: "Services | Make It Happen",
   description:
-    "Web design and development, custom software, AI and automation, and digital marketing — one accountable team in Kampala.",
+    "Software, websites, AI automation, AI content and marketing that fix what is costing your business time or money. One accountable team in Kampala.",
 };
 
 const client = createClient({

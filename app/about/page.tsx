@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     canonical: "/about",
   },
   title: "About | Make It Happen",
-  description: "A Kampala team designing and engineering software, websites, AI automation and marketing for East African businesses.",
+  description: "Make It Happen listens first, then builds. Founded by Nasif K. Balinda in Kampala to fix what is costing businesses time and money.",
 };
 
 const client = createClient({
@@ -57,6 +57,31 @@ type AboutData = {
     stat4Value: string | null;
   } | null;
 };
+
+const FOUNDER_NAME = "Nasif K. Balinda";
+const FOUNDER_LINKEDIN = "https://www.linkedin.com/in/nasif-k-balinda-80a48422a/";
+
+/** Turns the founder's name into a link to his LinkedIn wherever it appears in the story. */
+function withFounderLink(paragraph: string) {
+  const parts = paragraph.split(FOUNDER_NAME);
+  if (parts.length === 1) return paragraph;
+  return parts.flatMap((part, index) =>
+    index === 0
+      ? [part]
+      : [
+          <a
+            key={index}
+            href={FOUNDER_LINKEDIN}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-ink underline decoration-ink/25 underline-offset-4 transition-colors hover:decoration-accent-primary"
+          >
+            {FOUNDER_NAME}
+          </a>,
+          part,
+        ],
+  );
+}
 
 export default async function AboutPage() {
   const data = await client.fetch<AboutData>(`{
@@ -112,7 +137,7 @@ export default async function AboutPage() {
           ) : null}
           {body.map((paragraph) => (
             <Reveal key={paragraph.slice(0, 40)}>
-              <p className="mt-8 max-w-2xl text-lg leading-relaxed text-muted">{paragraph}</p>
+              <p className="mt-8 max-w-2xl text-lg leading-relaxed text-muted">{withFounderLink(paragraph)}</p>
             </Reveal>
           ))}
         </div>

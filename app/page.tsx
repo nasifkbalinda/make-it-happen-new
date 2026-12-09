@@ -22,12 +22,13 @@ export const metadata: Metadata = {
   },
   title: "Make It Happen | Software, Web Design & AI Automation Uganda",
   description:
-    "Elite tech agency in Kampala. We engineer custom software, premium web design, AI integrations, business automation, and data-driven digital marketing.",
+    "Make It Happen solves real business problems. We listen first, then build the software, websites, AI automation and marketing that save you money or make you more.",
   keywords: [
     "Software development Uganda",
     "Web design Kampala",
     "AI integration agency",
     "Business automation",
+    "AI content creation",
     "Digital marketing Uganda",
     "Custom software solutions Kampala",
     "Make It Happen Uganda",
@@ -35,7 +36,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Make It Happen | Software, Web Design & AI Automation",
     description:
-      "Transforming businesses in Uganda with custom software, premium web design, AI, automation, and digital marketing.",
+      "We listen first, then build the software, websites, AI automation and marketing that save you money or make you more.",
     url: "https://makeithappen.ug",
     siteName: "Make It Happen",
     images: [
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Make It Happen | Tech & Software Agency Uganda",
     description:
-      "Custom software, high-performance web design, AI automation, and digital marketing.",
+      "We listen first, then build the software, websites, AI automation and marketing that save you money or make you more.",
     images: ["https://makeithappen.ug/og-image.png"],
   },
 };
@@ -169,7 +170,7 @@ export default async function Home() {
   const introStatement =
     home?.introStatement?.trim() ||
     data?.about?.mainDescription?.split(/\n\s*\n/)[0]?.trim() ||
-    "We build the software, websites and growth systems that ambitious East African businesses run on.";
+    "We listen first, then build the websites, software, AI systems and marketing that save businesses money or make them more of it. And we stay until it works.";
 
   const faqJsonLd =
     faqs.length > 0
@@ -221,7 +222,7 @@ export default async function Home() {
               ) : null}
               <div className="mt-9 flex flex-wrap gap-3">
                 <PillLink href={home?.primaryCtaLink || "/contact"} variant="accent" size="lg">
-                  {home?.primaryCtaText || "Start a project"}
+                  {home?.primaryCtaText || "Tell us your problem"}
                 </PillLink>
                 <PillLink href={home?.secondaryCtaLink || "/projects"} variant="light" size="lg">
                   {home?.secondaryCtaText || "View our work"}
@@ -353,7 +354,7 @@ export default async function Home() {
             </h2>
             <p className="mt-6 max-w-sm text-base leading-relaxed text-muted">
               {home?.faqDescription?.trim() ||
-                "Anything else? Ask us directly and a senior member of the team will reply within one working day."}
+                "Anything else? Ask us directly. Nasif reads every question personally and replies within one working day."}
             </p>
             <div className="mt-8">
               <PillLink href="/contact" variant="dark">

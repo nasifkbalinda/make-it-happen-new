@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     canonical: "/blog",
   },
   title: "Journal | Make It Happen",
-  description: "Notes on product, engineering, marketing and building digital businesses in Uganda.",
+  description: "Practical thinking on saving money, making money and running a smoother business in Africa.",
 };
 
 const client = createClient({

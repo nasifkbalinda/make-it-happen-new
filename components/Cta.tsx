@@ -43,11 +43,11 @@ export default async function Cta() {
           </h2>
           <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-white/65 sm:text-lg">
             {settings?.ctaDescription?.trim() ||
-              "Tell us what you’re building. A senior member of the team replies within one working day."}
+              "Tell us what\u2019s costing you time or money. Nasif reads every brief personally and replies within one working day."}
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <PillLink href={settings?.ctaPrimaryLink?.trim() || "/contact"} variant="accent" size="lg">
-              {settings?.ctaPrimaryText?.trim() || "Start a project"}
+              {settings?.ctaPrimaryText?.trim() || "Tell us your problem"}
             </PillLink>
             {whatsappText ? (
               <PillLink href={`https://wa.me/${whatsappDigits}`} variant="outline" size="lg">
