@@ -32,7 +32,7 @@ type ProjectsPageData = {
 };
 
 export default async function ProjectsPage() {
-  // The playlist on the Projects Page singleton sets the order; any projects not in it follow, newest first.
+  // The playlist on the Projects Page singleton is the exact list and order (see arrangeProjects).
   const data = await client.fetch<ProjectsPageData>(`{
     ...*[_id == "projectsPage"][0]{
       kicker, heading, description, allFilterLabel,
