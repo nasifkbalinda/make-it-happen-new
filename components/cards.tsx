@@ -29,12 +29,15 @@ export const projectCardProjection = `_id, title, category, description, project
   "videoUrl": video.asset->url`;
 
 /**
- * Projects in the order set by the playlist on Projects Page Settings; any not in it follow in the order given
- * (newest first). Drops unpublished references and repeats.
+ * The playlist on Projects Page Settings is the exact list: only projects in it are shown, in its order.
+ * Removing a project from the playlist hides it from the site. If the playlist is empty, every published
+ * project is shown instead (newest first), so the page is never blank. Drops unpublished references and repeats.
  */
 export function arrangeProjects<T extends { _id: string }>(playlist: (T | null)[] | null | undefined, all: T[] | null | undefined) {
   const seen = new Set<string>();
-  return [...(playlist ?? []), ...(all ?? [])].filter((project): project is T => {
+  const curated = (playlist ?? []).filter(Boolean);
+  const source = curated.length ? curated : (all ?? []);
+  return source.filter((project): project is T => {
     if (!project || seen.has(project._id)) return false;
     seen.add(project._id);
     return true;

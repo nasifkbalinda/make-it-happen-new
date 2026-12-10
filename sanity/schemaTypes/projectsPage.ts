@@ -14,7 +14,7 @@ export const projectsPage = defineType({
     defineField({
       name: 'projectList',
       title: 'Arranged Projects (Playlist)',
-      description: 'Add projects here and drag them up or down to set their exact order on the live website.',
+      description: 'Only the projects listed here appear on the Work page and homepage, in this order. Drag to reorder; remove one to hide it from the site. A new project will not show until you add it here.',
       type: 'array',
       of: [{ type: 'reference', to: [{ type: 'project' }] }],
     }),
